@@ -13,15 +13,28 @@ One community plugin for DeepSeek Harness Desktop and Web. Get a session reminde
 
 ## Install in Desktop
 
-1. Download and extract a [source release](https://github.com/raykiz/dsh-notify-plus/releases/latest), or clone this repository. Keep it in a permanent directory. The local install links to that directory.
-2. In DSH Desktop open the plugin manager, choose **Add plugin → Install third-party plugin** and enter the absolute path of the directory containing this project's `package.json`. For a published npm release, enter `dsh-notify-plus` instead.
-3. Restart DSH. The browser channel can request notification permission on the first click. For interactive macOS buttons, follow the next section.
+1. In the DSH Desktop plugin manager, choose **Add plugin → Install third-party plugin** and enter [`dsh-notify-plus`](https://www.npmjs.com/package/dsh-notify-plus).
+2. Restart DSH. For ordinary notifications, you're done.
+3. For permission buttons on macOS, download the [DSH Approvals installer](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal.pkg) and follow the setup below.
+
+Alternatively, extract a [source release](https://github.com/raykiz/dsh-notify-plus/releases/latest) and enter the absolute directory path containing this project's package.json. Keep that directory in place because local installs link to it.
 
 The local directory flow was verified with the Desktop 0.4.0-rc.2 plugin manager. Some older DSH CLI releases reserve the desktop profile for Electron. For Web, run `dsh plugin --profile web add "$PWD"` from the checkout instead. The commands shown here use a POSIX shell.
 
 **Migrating from dsh-notification or dsh-approval-buttons?** Back up the profile first. Remove those entries from the bundle list and migrate overrides to `notify-plus` before restarting. Keep only one approval handler enabled. An existing compatible DSH Approvals 0.2.0 helper can be reused.
 
 ## Optional macOS buttons
+
+**macOS 13 or later, Apple silicon and Intel.** Plugin v0.1.0 works with DSH Approvals v0.2.0. The prebuilt helper needs no Xcode or Swift compiler.
+
+1. [Download the PKG](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal.pkg) and double-click to install for your account. Alternatively, extract the [ZIP](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal.zip) and move `DSH Approvals.app` to `~/Applications/` in your home directory.
+2. In Finder press ⇧⌘G, enter `~/Applications/` and open **DSH Approvals**. It runs in the background without a window.
+3. Allow alerts for **DSH Approvals** in System Settings → Notifications. Expand the next approval notification to see its actions.
+
+**Signing.** The app is ad hoc signed. The PKG is unsigned. Neither is notarized by Apple, so macOS may block installation or launch. Check the [SHA-256 sums](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal-SHA256SUMS.txt) and [Apple's guidance](https://support.apple.com/en-us/102445). If unsure, keep using in-app approvals or inspect and build the source. The plugin never downloads or runs an installer in the background.
+
+<details>
+<summary>Optional source build and smoke test</summary>
 
 With Node.js 24 and Apple's command-line developer tools installed, run the following from the source checkout. This builds and locally signs a menu-less helper. No installation script runs during npm installation.
 
@@ -31,7 +44,9 @@ npm run build:mac
 open "$HOME/Applications/DSH Approvals.app"
 ```
 
-Allow alerts for **DSH Approvals** in System Settings → Notifications. The first prompt can fall back to DSH while you grant access. Run `npm run test:mac` to send an isolated test notification. Choose **拒绝**. The test executes no agent action.
+After granting notification permission, run `npm run test:mac` to send an isolated test notification. Choose **拒绝**. The test executes no agent action.
+
+</details>
 
 - Approval waits for a button for up to 20 seconds. Missing helper, failed delivery, dismissal and timeout delegate to DSH. Cancelled requests remain cancelled.
 - Clicking the body raises Desktop and requests navigation to the session. This never grants permission. Navigation requires the local desktop client and an available session.

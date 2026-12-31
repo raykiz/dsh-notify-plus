@@ -13,15 +13,28 @@
 
 ## 安装到 Desktop
 
-1. 下载并解压[源码包](https://github.com/raykiz/dsh-notify-plus/releases/latest)，或克隆仓库。请把目录放在固定位置，本地安装会链接到该目录。
-2. 在 DSH Desktop 的插件管理器中选择“添加插件 → 安装第三方插件”，填写包含本项目 package.json 的目录绝对路径。安装 npm 发布版时，可直接填写包名 `dsh-notify-plus`。
-3. 重启 DSH。首次点击窗口时，浏览器可能请求通知权限。macOS 的交互按钮还需安装下文的助手。
+1. 在 DSH Desktop 的插件管理器选择“添加插件 → 安装第三方插件”，输入 npm 包名 [`dsh-notify-plus`](https://www.npmjs.com/package/dsh-notify-plus)。
+2. 重启 DSH。只需要普通提醒时，到这里就完成了。
+3. macOS 用户如需在通知里直接审批，下载 [DSH Approvals 安装包](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal.pkg)，按下文说明完成授权。
+
+也可解压[源码包](https://github.com/raykiz/dsh-notify-plus/releases/latest)，安装时填写包含 package.json 的目录绝对路径。请保留该目录，本地安装会链接到它。
 
 已用 Desktop 0.4.0-rc.2 的插件管理器验证本地目录安装。部分旧版 DSH CLI 只允许 Electron 管理桌面配置。Web 用户可在源码目录运行 `dsh plugin --profile web add "$PWD"`。文档中的命令使用 POSIX Shell。
 
 **从旧版迁移**时请先备份配置目录，停用 dsh-notification 和 dsh-approval-buttons，把原来 notify 和 approval-buttons 两项的配置合并到 notify-plus。已有兼容的 DSH Approvals 0.2.0 助手可直接复用。
 
 ## 启用 macOS 审批按钮
+
+**macOS 13 及以上，支持 Apple 芯片和 Intel。** 插件 v0.1.0 搭配助手 v0.2.0。安装预编译版无需 Xcode 或 Swift 编译器。
+
+1. 下载 [双击安装的 PKG](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal.pkg)，按提示为当前用户安装。也可下载 [ZIP](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal.zip)，解压后把 `DSH Approvals.app` 放进个人目录 `~/Applications/`。两种方式选一种即可。
+2. 在 Finder 按 ⇧⌘G，输入 `~/Applications/`，打开 **DSH Approvals**。助手在后台运行，没有主窗口。
+3. 在“系统设置 → 通知 → DSH Approvals”中允许通知并启用横幅或提醒。下次收到审批通知时，展开“选项”选择允许一次或拒绝。
+
+**签名说明**　应用使用临时签名，PKG 未签名，均未经 Apple 公证。macOS 可能阻止安装或首次打开。请核对[校验值](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal-SHA256SUMS.txt)并参考 [Apple 的安全提示](https://support.apple.com/zh-cn/102445)。不确定来源时请保留应用内审批，或自行检查源码并编译。插件不会在后台下载或执行安装包。
+
+<details>
+<summary>可选：从源码编译和测试</summary>
 
 安装 Node.js 24 和 Apple 命令行开发工具后，在源码目录编译并启动助手。
 
@@ -31,7 +44,9 @@ npm run build:mac
 open "$HOME/Applications/DSH Approvals.app"
 ```
 
-在“系统设置 → 通知 → DSH Approvals”中允许通知并启用横幅或提醒。首次授权期间，审批可能先回到应用内。运行 `npm run test:mac` 可发一条独立测试通知，点“拒绝”即可验证。测试不会执行工具调用。
+授权后运行 `npm run test:mac` 可发一条独立测试通知，点“拒绝”即可验证。测试不会执行工具调用。
+
+</details>
 
 - “允许一次”仅对当前请求生效。点正文只唤起 DSH 并尝试打开会话，需要本地桌面客户端已连接、会话仍可用。
 - 超时、关闭通知、助手缺失、发送失败都会交回应用内审批。请求已取消时不会继续等待或自动通过。专注模式可能让已送达的通知只显示在通知中心。

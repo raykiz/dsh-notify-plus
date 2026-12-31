@@ -11,4 +11,4 @@ MIT copyright and permission notice are included in [LICENSE](LICENSE).
 The local dsh-approval-buttons project supplied the Swift helper, request
 queue and session navigation. This distribution combines the two projects
 under one plugin registration, adds shared notification routing and tests,
-and omits the DeepSeek application icon. No prebuilt app is distributed.
+and omits the DeepSeek application icon. Prebuilt copies of the Swift helper are available separately on GitHub Releases. The npm package contains only source and documentation.
