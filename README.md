@@ -13,8 +13,8 @@ One community plugin for DeepSeek Harness Desktop and Web. Get a session reminde
 
 ## Install in Desktop
 
-1. Download and extract a source release, or clone this repository. Keep it in a permanent directory. The local install links to that directory.
-2. In DSH Desktop open the plugin manager, choose **Add plugin → Install third-party plugin** and enter the absolute path of the directory containing this project's `package.json`. After the package is published to npm, you can also enter `dsh-notify-plus` there.
+1. Download and extract a [source release](https://github.com/raykiz/dsh-notify-plus/releases/latest), or clone this repository. Keep it in a permanent directory. The local install links to that directory.
+2. In DSH Desktop open the plugin manager, choose **Add plugin → Install third-party plugin** and enter the absolute path of the directory containing this project's `package.json`. For a published npm release, enter `dsh-notify-plus` instead.
 3. Restart DSH. The browser channel can request notification permission on the first click. For interactive macOS buttons, follow the next section.
 
 The local directory flow was verified with the Desktop 0.4.0-rc.2 plugin manager. Some older DSH CLI releases reserve the desktop profile for Electron. For Web, run `dsh plugin --profile web add "$PWD"` from the checkout instead. The commands shown here use a POSIX shell.

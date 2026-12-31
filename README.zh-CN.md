@@ -13,8 +13,8 @@
 
 ## 安装到 Desktop
 
-1. 下载并解压源码，或克隆仓库。请把目录放在固定位置，本地安装会链接到该目录。
-2. 在 DSH Desktop 的插件管理器中选择“添加插件 → 安装第三方插件”，填写包含本项目 package.json 的目录绝对路径。发布到 npm 后，也可在这里填写包名 dsh-notify-plus。
+1. 下载并解压[源码包](https://github.com/raykiz/dsh-notify-plus/releases/latest)，或克隆仓库。请把目录放在固定位置，本地安装会链接到该目录。
+2. 在 DSH Desktop 的插件管理器中选择“添加插件 → 安装第三方插件”，填写包含本项目 package.json 的目录绝对路径。安装 npm 发布版时，可直接填写包名 `dsh-notify-plus`。
 3. 重启 DSH。首次点击窗口时，浏览器可能请求通知权限。macOS 的交互按钮还需安装下文的助手。
 
 已用 Desktop 0.4.0-rc.2 的插件管理器验证本地目录安装。部分旧版 DSH CLI 只允许 Electron 管理桌面配置。Web 用户可在源码目录运行 `dsh plugin --profile web add "$PWD"`。文档中的命令使用 POSIX Shell。
