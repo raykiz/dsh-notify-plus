@@ -14,11 +14,11 @@ npm pack
 npm publish --dry-run --access public --registry=https://registry.npmjs.org/
 ```
 
-后两项 macOS 测试需在 Mac 上运行。交互测试需要已安装助手，在测试通知点“拒绝”。核对 npm 文件列表，npm 包只分发脚本、助手源码、许可和说明，不含应用二进制文件或上游产品图标。
+后两项 macOS 测试需在 Mac 上运行。交互测试会按需安装助手，在测试通知点“拒绝”。核对 npm 包中的助手 ZIP 与 Release 附件逐字节一致，包内不含 PKG、用户配置或上游产品图标。
 
 2. 核对 package.json 中的版本号、仓库地址和署名，确认 Git 工作区干净。推送 main 分支，并为同一提交创建对应版本标签。
 3. 在 [GitHub Releases](https://github.com/raykiz/dsh-notify-plus/releases) 发布标签对应的源码，并附上已核对的 npm 安装包。
-4. 通过 `npm whoami --registry=https://registry.npmjs.org/` 核对账号。首次发布前或登录过期时使用 `npm login --registry=https://registry.npmjs.org/`。对已核对的文件执行 `npm publish ./dsh-notify-plus-0.1.0.tgz --access public --registry=https://registry.npmjs.org/`。版本变化时同步修改文件名。
+4. 通过 `npm whoami --registry=https://registry.npmjs.org/` 核对账号。首次发布前或登录过期时使用 `npm login --registry=https://registry.npmjs.org/`。对已核对的文件执行 `npm publish ./dsh-notify-plus-0.2.0.tgz --access public --registry=https://registry.npmjs.org/`。版本变化时同步修改文件名。
 5. 用 `npm view dsh-notify-plus version dist.integrity --registry=https://registry.npmjs.org/` 核对版本与本地安装包完整性。
 
 ## 发布 macOS 助手
@@ -33,3 +33,5 @@ installer -dominfo -pkg DSH-Approvals-0.2.0-macOS-universal.pkg
 ```
 
 确认安装目标仅为 CurrentUserHomeDirectory。按实际版本向同一 GitHub Release 添加三个文件，并在发布说明中更新下载地址、支持的系统版本和签名状态。现有脚本给应用加临时签名，PKG 未签名，均未公证。不要覆盖既有下载文件。若更改助手内容，请先提高助手版本。上传后重新下载并校验两个文件。
+
+若助手未变，直接复用 helper/ 中的原始 ZIP 及对应发布附件。若更新助手，先构建新版本并核验，再同步修改 helper/ 中的压缩包、mac-helper.js 中的版本和 SHA-256、package.json 文件清单、文档及测试。用安装前后两个干净目录核对首次初始化和已有助手复用。

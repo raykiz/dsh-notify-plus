@@ -4,8 +4,8 @@ import { appendFileSync, chmodSync, lstatSync, existsSync, mkdirSync, readFileSy
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { prepareHelper } from './mac-helper.js'
 
-const appPath = join(homedir(), 'Applications', 'DSH Approvals.app')
 const queueDir = join(homedir(), '.dsh', 'tools', 'dsh-approval-queue')
 const ROUTE = '/plugins/dsh-notify-plus/navigation'
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
@@ -105,7 +105,6 @@ async function ask(req, config, id, active, launch) {
 // answer into a Cordis outcome. Every other result returns to the UI.
 export function createApprover(ctx, config, runtime = {}) {
   const dir = runtime.dir ?? queueDir
-  const helper = runtime.helper ?? appPath
   const launch = runtime.launch ?? openApp
   if (!config.nativeApprovals || (runtime.platform ?? process.platform) !== 'darwin') return
   try {
@@ -118,7 +117,30 @@ export function createApprover(ctx, config, runtime = {}) {
   let active = true
   ctx.effect(() => () => { active = false }, 'approval lifecycle')
   log(dir, 'notify-plus-registered')
+  // Desktop starts setup once so macOS can request permission before a tool
+  // needs it. A Web host defers setup until the first approval.
+  const desktop = runtime.desktop ?? Boolean(process.versions.electron)
+  let preparation
+  const prepare = () => {
+    preparation ??= prepareHelper({ applications: runtime.applications }).then(({ app, installed }) => {
+      log(dir, installed ? 'helper-installed' : 'helper-reused')
+      if (active && desktop && (installed || !existsSync(join(dir, 'status.json')))) {
+        launch(['-g', app], () => log(dir, 'helper-start-failed'))
+      }
+      return app
+    }).catch(error => {
+      const reason = /^helper-[a-z-]+$/.test(error.message) ? error.message : 'helper-setup-failed'
+      log(dir, reason)
+      console.warn('[dsh-notify-plus] ' + reason + '. Using DSH approval UI. See README for macOS setup.')
+      return null
+    })
+    return preparation
+  }
+  if (desktop && !runtime.helper) void prepare()
   return async req => {
+    const helper = runtime.helper ?? await prepare()
+    if (!active || req.signal?.aborted) return 'cancelled'
+    if (!helper) return 'unavailable'
     const id = randomUUID()
     const result = await ask(req, { ...config, queueDir: dir, appPath: helper }, id, () => active, launch)
     log(dir, result, id)

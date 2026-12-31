@@ -15,7 +15,7 @@ export const Config = Schema.object({
   desktop: Schema.boolean().default(false),
   desktopAppId: Schema.string().default(''),
   webhookUrl: Schema.string().default('').description('Optional outgoing webhook. Prefer DSH_NOTIFY_PLUS_WEBHOOK_URL.'),
-  nativeApprovals: Schema.boolean().default(true).description('Use the optional DSH Approvals helper on macOS.'),
+  nativeApprovals: Schema.boolean().default(true).description('Set up the bundled DSH Approvals helper automatically on macOS 13 or later.'),
   timeoutMs: Schema.number().min(1000).max(300000).default(20000),
 })
 

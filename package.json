@@ -1,7 +1,7 @@
 {
   "name": "dsh-notify-plus",
-  "version": "0.1.0",
-  "description": "DeepSeek Harness session notifications with optional interactive macOS permission prompts.",
+  "version": "0.2.0",
+  "description": "DeepSeek Harness session notifications with built-in macOS approval buttons for Apple silicon and Intel.",
   "license": "MIT",
   "type": "module",
   "main": "./index.js",
@@ -21,6 +21,7 @@
     "index.js",
     "client.js",
     "approvals.js",
+    "mac-helper.js",
     "desktop.js",
     "cordis.patch.yml",
     "toast.ps1",
@@ -29,10 +30,11 @@
     "helper/Info.plist",
     "helper/Sources/main.swift",
     "NOTICE.md",
-    "README.zh-CN.md"
+    "README.zh-CN.md",
+    "helper/DSH-Approvals-0.2.0-macOS-universal.zip"
   ],
   "scripts": {
-    "check": "node --check index.js && node --check client.js && node --check approvals.js && node --check desktop.js",
+    "check": "node --check index.js && node --check client.js && node --check approvals.js && node --check desktop.js && node --check mac-helper.js",
     "test": "node --test",
     "build:mac": "sh build.sh",
     "prepack": "npm run check && npm test",

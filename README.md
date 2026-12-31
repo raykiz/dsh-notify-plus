@@ -7,15 +7,15 @@ One community plugin for DeepSeek Harness Desktop and Web. Get a session reminde
 | Channel | Defaults | Where it runs |
 | --- | --- | --- |
 | Browser / Electron | On, hidden or unfocused windows, 5 s minimum for completion | Viewing machine |
-| Interactive approvals | On when the optional helper is available | macOS host |
+| Interactive approvals | On, bundled helper, 20 s timeout | macOS host |
 | Host notifications | Off to prevent duplicate local reminders | macOS, Windows or Linux host |
 | Outgoing webhook | Off | Host |
 
 ## Install in Desktop
 
 1. In the DSH Desktop plugin manager, choose **Add plugin → Install third-party plugin** and enter [`dsh-notify-plus`](https://www.npmjs.com/package/dsh-notify-plus).
-2. Restart DSH. For ordinary notifications, you're done.
-3. For permission buttons on macOS, download the [DSH Approvals installer](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal.pkg) and follow the setup below.
+2. Restart DSH. On macOS 13 or later, allow notifications for **DSH Approvals** when prompted. No separate download or build is necessary.
+3. On a permission request, expand the notification to choose Allow once or Reject. Click its body to review the session instead.
 
 Alternatively, extract a [source release](https://github.com/raykiz/dsh-notify-plus/releases/latest) and enter the absolute directory path containing this project's package.json. Keep that directory in place because local installs link to it.
 
@@ -23,15 +23,15 @@ The local directory flow was verified with the Desktop 0.4.0-rc.2 plugin manager
 
 **Migrating from dsh-notification or dsh-approval-buttons?** Back up the profile first. Remove those entries from the bundle list and migrate overrides to `notify-plus` before restarting. Keep only one approval handler enabled. An existing compatible DSH Approvals 0.2.0 helper can be reused.
 
-## Optional macOS buttons
+## Built-in macOS approvals
 
-**macOS 13 or later, Apple silicon and Intel.** Plugin v0.1.0 works with DSH Approvals v0.2.0. The prebuilt helper needs no Xcode or Swift compiler.
+Version 0.2.0 includes a universal (Apple silicon and Intel) DSH Approvals 0.2.0 app. It requires no Swift compiler, Xcode, administrator access or npm installation hook.
 
-1. [Download the PKG](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal.pkg) and double-click to install for your account. Alternatively, extract the [ZIP](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal.zip) and move `DSH Approvals.app` to `~/Applications/` in your home directory.
-2. In Finder press ⇧⌘G, enter `~/Applications/` and open **DSH Approvals**. It runs in the background without a window.
-3. Allow alerts for **DSH Approvals** in System Settings → Notifications. Expand the next approval notification to see its actions.
+On first Desktop activation with approvals enabled, the host checks the bundled ZIP's SHA-256, extracts it locally, validates its code signature, bundle identifier and version, then installs it in `~/Applications/DSH Approvals.app`. The new helper starts in the background to request permission. Existing compatible apps are reused. No additional network request is made. Web hosts on macOS prepare the helper on the first approval. Other platforms skip setup.
 
-**Signing.** The app is ad hoc signed. The PKG is unsigned. Neither is notarized by Apple, so macOS may block installation or launch. Check the [SHA-256 sums](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal-SHA256SUMS.txt) and [Apple's guidance](https://support.apple.com/en-us/102445). If unsure, keep using in-app approvals or inspect and build the source. The plugin never downloads or runs an installer in the background.
+If nothing appears, check **System Settings → Notifications → DSH Approvals**. A conflicting or invalid app is left untouched. Check `host.log` for `helper-installed`, `helper-reused` or a setup failure. To disable setup, set `nativeApprovals: false` before loading the plugin. To remove the helper, disable it, restart DSH and move the app to Trash once it is idle.
+
+**Signing and fallback.** The bundled app is ad hoc signed and has no Apple notarization. macOS may block launch. Approval falls back to DSH. See [Apple's guidance](https://support.apple.com/en-us/102445). The [standalone ZIP and unsigned PKG](https://github.com/raykiz/dsh-notify-plus/releases/tag/v0.2.0) are optional. If you prefer, review and build the Swift source.
 
 <details>
 <summary>Optional source build and smoke test</summary>

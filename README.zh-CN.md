@@ -7,15 +7,15 @@
 | 渠道 | 默认设置 | 适用环境 |
 | --- | --- | --- |
 | 浏览器或 Electron | 开启，窗口失焦或隐藏时提醒，完成提醒默认过滤 5 秒以内的任务 | 查看会话的机器 |
-| 原生审批按钮 | 装好助手后生效，默认等待 20 秒 | macOS 主机 |
+| 原生审批按钮 | 内置助手，默认等待 20 秒 | macOS 主机 |
 | 主机普通通知 | 关闭，避免和浏览器重复 | macOS、Windows、Linux |
 | Webhook | 关闭 | DSH 主机 |
 
 ## 安装到 Desktop
 
 1. 在 DSH Desktop 的插件管理器选择“添加插件 → 安装第三方插件”，输入 npm 包名 [`dsh-notify-plus`](https://www.npmjs.com/package/dsh-notify-plus)。
-2. 重启 DSH。只需要普通提醒时，到这里就完成了。
-3. macOS 用户如需在通知里直接审批，下载 [DSH Approvals 安装包](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal.pkg)，按下文说明完成授权。
+2. 重启 DSH。macOS 13 及以上版本首次启用时，按系统提示允许 **DSH Approvals** 发送通知。无需单独下载或编译助手。
+3. 收到权限请求后，在通知的“选项”里选择“允许一次”或“拒绝”。点击正文可回到 DSH 查看详情。
 
 也可解压[源码包](https://github.com/raykiz/dsh-notify-plus/releases/latest)，安装时填写包含 package.json 的目录绝对路径。请保留该目录，本地安装会链接到它。
 
@@ -23,15 +23,15 @@
 
 **从旧版迁移**时请先备份配置目录，停用 dsh-notification 和 dsh-approval-buttons，把原来 notify 和 approval-buttons 两项的配置合并到 notify-plus。已有兼容的 DSH Approvals 0.2.0 助手可直接复用。
 
-## 启用 macOS 审批按钮
+## 内置 macOS 审批助手
 
-**macOS 13 及以上，支持 Apple 芯片和 Intel。** 插件 v0.1.0 搭配助手 v0.2.0。安装预编译版无需 Xcode 或 Swift 编译器。
+从 v0.2.0 开始，插件内置了 DSH Approvals 0.2.0 通用版，支持 Apple 芯片和 Intel。无需管理员权限、Xcode 或 Swift 编译器。安装时即使禁用了 npm 脚本也能使用。
 
-1. 下载 [双击安装的 PKG](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal.pkg)，按提示为当前用户安装。也可下载 [ZIP](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal.zip)，解压后把 `DSH Approvals.app` 放进个人目录 `~/Applications/`。两种方式选一种即可。
-2. 在 Finder 按 ⇧⌘G，输入 `~/Applications/`，打开 **DSH Approvals**。助手在后台运行，没有主窗口。
-3. 在“系统设置 → 通知 → DSH Approvals”中允许通知并启用横幅或提醒。下次收到审批通知时，展开“选项”选择允许一次或拒绝。
+桌面端首次加载插件时，如果已启用审批通知，插件会检查内置 ZIP 的 SHA-256，在本地解压并验证应用签名、标识和版本，将助手放到 `~/Applications/DSH Approvals.app`。新安装的助手会在后台启动并请求通知权限。已有兼容助手时直接复用，全程无需额外联网。macOS 上的 Web 主机在首次审批时准备助手。其他平台跳过这一步。
 
-**签名说明**　应用使用临时签名，PKG 未签名，均未经 Apple 公证。macOS 可能阻止安装或首次打开。请核对[校验值](https://github.com/raykiz/dsh-notify-plus/releases/download/v0.1.0/DSH-Approvals-0.2.0-macOS-universal-SHA256SUMS.txt)并参考 [Apple 的安全提示](https://support.apple.com/zh-cn/102445)。不确定来源时请保留应用内审批，或自行检查源码并编译。插件不会在后台下载或执行安装包。
+如未出现横幅，请检查“系统设置 → 通知 → DSH Approvals”。已有文件冲突或校验失败时，插件会保留原文件并交回应用内审批。可在 host.log 查看 helper-installed、helper-reused 或失败记录。要关闭自动安装，请在加载前设置 `nativeApprovals: false`。如需移除助手，关闭此选项并重启 DSH，等助手退出后将其移到废纸篓。
+
+**签名与备用安装**　内置应用为临时签名，尚未通过 Apple 公证。macOS 可能阻止启动，届时仍可在 DSH 内审批。请参考 [Apple 安全提示](https://support.apple.com/zh-cn/102445)。[独立 ZIP 和未签名 PKG](https://github.com/raykiz/dsh-notify-plus/releases/tag/v0.2.0) 可用于手动安装，也可自行检查源码并编译。
 
 <details>
 <summary>可选：从源码编译和测试</summary>

@@ -1,13 +1,8 @@
 // An isolated Cordis context exercises the real helper without a DSH agent.
 import { Context } from '@deepseek-ai/cordis'
-import { existsSync } from 'node:fs'
-import { homedir } from 'node:os'
-import { join } from 'node:path'
 import { Config, apply } from '../index.js'
 
-if (process.platform !== 'darwin' || !existsSync(join(homedir(), 'Applications', 'DSH Approvals.app'))) {
-  throw new Error('Build DSH Approvals on macOS first with npm run build:mac.')
-}
+if (process.platform !== 'darwin') throw new Error('This test requires macOS.')
 delete process.env.DSH_NOTIFY_PLUS_WEBHOOK_URL
 const ctx = new Context()
 try {
