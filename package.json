@@ -1,0 +1,65 @@
+{
+  "name": "dsh-notify-plus",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness session notifications with optional interactive macOS permission prompts.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "notifications",
+    "macos",
+    "approvals"
+  ],
+  "files": [
+    "index.js",
+    "client.js",
+    "approvals.js",
+    "desktop.js",
+    "cordis.patch.yml",
+    "toast.ps1",
+    "focus-window.ps1",
+    "build.sh",
+    "helper/Info.plist",
+    "helper/Sources/main.swift",
+    "NOTICE.md",
+    "README.zh-CN.md"
+  ],
+  "scripts": {
+    "check": "node --check index.js && node --check client.js && node --check approvals.js && node --check desktop.js",
+    "test": "node --test",
+    "build:mac": "sh build.sh",
+    "prepack": "npm run check && npm test",
+    "test:mac": "node scripts/smoke-macos.js",
+    "check:mac": "sh build.sh --check"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "^3.21.0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/schemastery": "3.21.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime"
+      ],
+      "platform": "web"
+    }
+  },
+  "author": "dsh-notify-plus contributors",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  }
+}
